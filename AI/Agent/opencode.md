@@ -1,7 +1,7 @@
 ## Безопасная настройка OpenCode
 
 ### Чек-лист
-- Создан ~/.config/opencode/opencode.jsonc с "permissions": [{ "action": "*", "resource": "*", "effect": "ask" }] первым правилом.
+- Создан `~/.config/opencode/opencode.json` c с "permissions": [{ "action": "*", "resource": "*", "effect": "ask" }] первым правилом.
 - read на .env, *.pem, */.ssh/*, персональные каталоги ключей — deny.
 - external_directory закрыт, доверенные каталоги перечислены явно.
 - Shell — allowlist из 3-5 безопасных команд, деструктивные (rm, sudo, git push --force, reset --hard) в deny.

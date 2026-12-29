@@ -1,34 +1,26 @@
-Безопасность контейнеров
-
-### Container 
+**Контейнер Docker** – это отдельный процесс на хосте. Необходимо учитывать тот факт, что любой, кто имеет доступ к базовому хосту, может использовать списки процессов для просмотра информации о запущенных контейнерах — даже если он не имеет прямого доступа к таким инструментам, как Docker. Пользователь, имеющий доступ к базовому хосту, может прочитать содержимое файла env
 ```
-# SBOM
-trivy image --format spdx-json --output sbom_report.json web-server:v1.0.0
-
-# SCAN
-trivy image --scanners vuln --format cosign-vuln --output vuln.json web-server:v1.0.0 
-
-# SLSA Provenance
-
-
-# Sign
-cosign sign --key cosign.key ${ECR_REPO}@<DIGEST>
+ps -fC nginx
+sudo ls /proc/{id}/root
+sudo cat /proc/{id}/root/{any_file_in_container}
 ```
 
-
-### Меры безопасность Linux
-* Capabilities - полномочия ОС
+### Меры безопасности
+#### Capabilities - полномочия ОС
 ```
 https://man7.org/linux/man-pages/man7/capabilities.7.html
 /proc/sys/kernel/cap_last_cap
 $ capsh --print # проверить что сейчас в системе
 ```
-* Linux namespace - абстракция над ресурсами ОС
+
+#### Linux namespace - абстракция над ресурсами ОС
 ```
+sudo lsns # выводит список пространств имён (namespaces) ядра Linux. NPROCS — сколько процессов сидит внутри. А PID — PID главного/первого процесса в этом пространстве.
+sudo ls /proc/<PID>/ns # или аналог того как это представлено в файловой системе
 ll /proc/$BASHPID/ns/ # отображает ссылки на пространства имён (namespaces) текущего или указанного процесса
 lrwxrwxrwx 1 dev dev 0 Sep 18 12:15 uts -> 'uts:[4026532193]'
 	4026532193 - это inode пространства имён. Если два процесса имеют одинаковый идентификатор для одного типа пространства, они находятся в одном изолированном окружении.
-	cgroup → Управление ресурсами (cgroups).
+	cgroup → Управление ресурсами (cgroups). /sys/fs/cgroup:
 	ipc → Изоляция межпроцессного взаимодействия (IPC).
 	mnt → Изоляция файловой системы (точки монтирования).
 	net → Сетевая изоляция (интерфейсы, порты, маршруты).
@@ -168,7 +160,17 @@ services:
 
 # Запуск уязвимого контейнера
 (host)$ docker-compose up --build -d
-
-# Старт атаки
-# docker exec attacker /usr/sbin/arpspoof -r -t sender receiver
 ```
+
+### Container 
+```
+# SBOM
+trivy image --format spdx-json --output sbom_report.json web-server:v1.0.0
+
+# SCAN
+trivy image --scanners vuln --format cosign-vuln --output vuln.json web-server:v1.0.0 
+
+# Sign
+cosign sign --key cosign.key ${ECR_REPO}@<DIGEST>
+```
+

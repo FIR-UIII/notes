@@ -7,6 +7,7 @@ sudo cat /proc/{id}/root/{any_file_in_container}
 
 ### Меры безопасности
 #### Capabilities - полномочия ОС
+Урезают права внутри этой контейнера даже если процесс внутри контейнера запущен от root (UID 0), Docker или Kubernetes по умолчанию выдают ему только ~14 безопасных capabilities из 40+, забирая опасные (например, загрузку модулей ядра CAP_SYS_MODULE или монтирование дисков CAP_SYS_ADMIN).
 ```
 https://man7.org/linux/man-pages/man7/capabilities.7.html
 /proc/sys/kernel/cap_last_cap
